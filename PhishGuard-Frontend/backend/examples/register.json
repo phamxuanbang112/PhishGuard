@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "path": "/register",
+  "body": {
+    "email": "user@example.test",
+    "password": "Demo1234",
+    "full_name": "Nguyễn Minh Anh"
+  },
+  "response": {
+    "data": {
+      "current": null,
+      "users": [],
+      "model_versions": [],
+      "url_checks": [],
+      "url_features": [],
+      "prediction_results": [],
+      "phishing_reports": [],
+      "alerts": []
+    }
+  }
+}

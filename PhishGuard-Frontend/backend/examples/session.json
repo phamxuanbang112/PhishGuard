@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/session",
+  "body": null,
+  "response": {
+    "data": {
+      "current": null,
+      "users": [],
+      "model_versions": [],
+      "url_checks": [],
+      "url_features": [],
+      "prediction_results": [],
+      "phishing_reports": [],
+      "alerts": []
+    }
+  }
+}

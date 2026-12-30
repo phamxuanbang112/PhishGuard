@@ -1,0 +1,1844 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PhishGuard — Đề xuất tích hợp frontend",
+    "version": "0.1.0",
+    "description": "Chờ Backend xác nhận. Cookie do máy chủ thiết lập. URL máy chủ và dữ liệu trong ví dụ chỉ để minh họa."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000"
+    }
+  ],
+  "paths": {
+    "/session": {
+      "get": {
+        "operationId": "session",
+        "summary": "Khởi tạo phiên khách",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": null,
+                    "users": [],
+                    "model_versions": [],
+                    "url_checks": [],
+                    "url_features": [],
+                    "prediction_results": [],
+                    "phishing_reports": [],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "operationId": "register",
+        "summary": "Đăng ký tài khoản",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": null,
+                    "users": [],
+                    "model_versions": [],
+                    "url_checks": [],
+                    "url_features": [],
+                    "prediction_results": [],
+                    "phishing_reports": [],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "full_name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "full_name",
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "user@example.test",
+                "password": "Demo1234",
+                "full_name": "Nguyễn Minh Anh"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Đăng nhập",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": "1",
+                    "users": [
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "model_versions": [],
+                    "url_checks": [],
+                    "url_features": [],
+                    "prediction_results": [],
+                    "phishing_reports": [],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "user@example.test",
+                "password": "Demo1234"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/check": {
+      "post": {
+        "operationId": "check",
+        "summary": "Kiểm tra URL",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResponse"
+                },
+                "example": {
+                  "check_id": "241",
+                  "data": {
+                    "current": "1",
+                    "users": [
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "model_versions": [
+                      {
+                        "model_id": "1",
+                        "model_name": "PhishGuard URL",
+                        "algorithm": "XGBoost",
+                        "version": "1.3",
+                        "accuracy": null,
+                        "precision_score": null,
+                        "recall_score": null,
+                        "f1_score": null,
+                        "roc_auc": null,
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "url_checks": [
+                      {
+                        "check_id": "241",
+                        "user_id": "1",
+                        "original_url": "https://review.example.test",
+                        "normalized_url": "https://review.example.test/",
+                        "domain": "review.example.test",
+                        "checked_at": "2026-01-02T10:00:00Z",
+                        "status": "completed"
+                      }
+                    ],
+                    "url_features": [
+                      {
+                        "feature_id": "301",
+                        "check_id": "241",
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "url_length": 27,
+                        "domain_length": 19,
+                        "path_length": 1,
+                        "query_length": 0,
+                        "dot_count": 2,
+                        "hyphen_count": 0,
+                        "underscore_count": 0,
+                        "at_symbol_count": 0,
+                        "slash_count": 2,
+                        "digit_count": 0,
+                        "digit_ratio": 0,
+                        "subdomain_count": 1,
+                        "domain_hyphen_count": 0,
+                        "has_ip": false,
+                        "has_at_symbol": false,
+                        "keyword_count": 0,
+                        "suspicious_keyword_count": 0,
+                        "has_suspicious_keyword": false,
+                        "has_https": true,
+                        "feature_values": null
+                      }
+                    ],
+                    "prediction_results": [
+                      {
+                        "prediction_id": "401",
+                        "check_id": "241",
+                        "model_id": "1",
+                        "predicted_label": "legitimate",
+                        "phishing_probability": "0.465000",
+                        "risk_level": "suspicious",
+                        "threshold_used": 0.5,
+                        "risk_threshold_low": 0.3,
+                        "risk_threshold_high": 0.7,
+                        "shap_explanation": null,
+                        "predicted_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "phishing_reports": [],
+                    "alerts": [
+                      {
+                        "alert_id": "501",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "alert_type": "url_check",
+                        "message": "Cần xem lại kết quả của review.example.test",
+                        "severity": "warning",
+                        "is_read": false,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "original_url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "original_url"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "original_url": "https://review.example.test"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report": {
+      "post": {
+        "operationId": "report",
+        "summary": "Gửi báo cáo của người dùng",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": "1",
+                    "users": [
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "model_versions": [
+                      {
+                        "model_id": "1",
+                        "model_name": "PhishGuard URL",
+                        "algorithm": "XGBoost",
+                        "version": "1.3",
+                        "accuracy": null,
+                        "precision_score": null,
+                        "recall_score": null,
+                        "f1_score": null,
+                        "roc_auc": null,
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "url_checks": [
+                      {
+                        "check_id": "241",
+                        "user_id": "1",
+                        "original_url": "https://review.example.test",
+                        "normalized_url": "https://review.example.test/",
+                        "domain": "review.example.test",
+                        "checked_at": "2026-01-02T10:00:00Z",
+                        "status": "completed"
+                      }
+                    ],
+                    "url_features": [
+                      {
+                        "feature_id": "301",
+                        "check_id": "241",
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "url_length": 27,
+                        "domain_length": 19,
+                        "path_length": 1,
+                        "query_length": 0,
+                        "dot_count": 2,
+                        "hyphen_count": 0,
+                        "underscore_count": 0,
+                        "at_symbol_count": 0,
+                        "slash_count": 2,
+                        "digit_count": 0,
+                        "digit_ratio": 0,
+                        "subdomain_count": 1,
+                        "domain_hyphen_count": 0,
+                        "has_ip": false,
+                        "has_at_symbol": false,
+                        "keyword_count": 0,
+                        "suspicious_keyword_count": 0,
+                        "has_suspicious_keyword": false,
+                        "has_https": true,
+                        "feature_values": null
+                      }
+                    ],
+                    "prediction_results": [
+                      {
+                        "prediction_id": "401",
+                        "check_id": "241",
+                        "model_id": "1",
+                        "predicted_label": "legitimate",
+                        "phishing_probability": "0.465000",
+                        "risk_level": "suspicious",
+                        "threshold_used": 0.5,
+                        "risk_threshold_low": 0.3,
+                        "risk_threshold_high": 0.7,
+                        "shap_explanation": null,
+                        "predicted_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "phishing_reports": [
+                      {
+                        "report_id": "601",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "reason": "Trang yêu cầu mã xác minh.",
+                        "status": "pending",
+                        "reported_at": "2026-01-02T10:00:00Z",
+                        "reviewed_at": null
+                      }
+                    ],
+                    "alerts": [
+                      {
+                        "alert_id": "501",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "alert_type": "url_check",
+                        "message": "Cần xem lại kết quả của review.example.test",
+                        "severity": "warning",
+                        "is_read": false,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "check_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "check_id",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "check_id": "241",
+                "reason": "Trang yêu cầu mã xác minh."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/read": {
+      "post": {
+        "operationId": "read",
+        "summary": "Đánh dấu đã đọc",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": "1",
+                    "users": [
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "model_versions": [
+                      {
+                        "model_id": "1",
+                        "model_name": "PhishGuard URL",
+                        "algorithm": "XGBoost",
+                        "version": "1.3",
+                        "accuracy": null,
+                        "precision_score": null,
+                        "recall_score": null,
+                        "f1_score": null,
+                        "roc_auc": null,
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "url_checks": [
+                      {
+                        "check_id": "241",
+                        "user_id": "1",
+                        "original_url": "https://review.example.test",
+                        "normalized_url": "https://review.example.test/",
+                        "domain": "review.example.test",
+                        "checked_at": "2026-01-02T10:00:00Z",
+                        "status": "completed"
+                      }
+                    ],
+                    "url_features": [
+                      {
+                        "feature_id": "301",
+                        "check_id": "241",
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "url_length": 27,
+                        "domain_length": 19,
+                        "path_length": 1,
+                        "query_length": 0,
+                        "dot_count": 2,
+                        "hyphen_count": 0,
+                        "underscore_count": 0,
+                        "at_symbol_count": 0,
+                        "slash_count": 2,
+                        "digit_count": 0,
+                        "digit_ratio": 0,
+                        "subdomain_count": 1,
+                        "domain_hyphen_count": 0,
+                        "has_ip": false,
+                        "has_at_symbol": false,
+                        "keyword_count": 0,
+                        "suspicious_keyword_count": 0,
+                        "has_suspicious_keyword": false,
+                        "has_https": true,
+                        "feature_values": null
+                      }
+                    ],
+                    "prediction_results": [
+                      {
+                        "prediction_id": "401",
+                        "check_id": "241",
+                        "model_id": "1",
+                        "predicted_label": "legitimate",
+                        "phishing_probability": "0.465000",
+                        "risk_level": "suspicious",
+                        "threshold_used": 0.5,
+                        "risk_threshold_low": 0.3,
+                        "risk_threshold_high": 0.7,
+                        "shap_explanation": null,
+                        "predicted_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "phishing_reports": [
+                      {
+                        "report_id": "601",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "reason": "Trang yêu cầu mã xác minh.",
+                        "status": "pending",
+                        "reported_at": "2026-01-02T10:00:00Z",
+                        "reviewed_at": null
+                      }
+                    ],
+                    "alerts": [
+                      {
+                        "alert_id": "501",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "alert_type": "url_check",
+                        "message": "Cần xem lại kết quả của review.example.test",
+                        "severity": "warning",
+                        "is_read": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "alert_id": {
+                    "$ref": "#/components/schemas/Id"
+                  }
+                },
+                "required": [
+                  "alert_id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "alert_id": "501"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review": {
+      "post": {
+        "operationId": "review",
+        "summary": "Admin duyệt hoặc từ chối",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": "2",
+                    "users": [
+                      {
+                        "user_id": "2",
+                        "full_name": "Nguyễn Quốc Bảo",
+                        "role": "admin",
+                        "email": "admin@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      },
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "model_versions": [
+                      {
+                        "model_id": "1",
+                        "model_name": "PhishGuard URL",
+                        "algorithm": "XGBoost",
+                        "version": "1.3",
+                        "accuracy": null,
+                        "precision_score": null,
+                        "recall_score": null,
+                        "f1_score": null,
+                        "roc_auc": null,
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "url_checks": [
+                      {
+                        "check_id": "241",
+                        "user_id": "1",
+                        "original_url": "https://review.example.test",
+                        "normalized_url": "https://review.example.test/",
+                        "domain": "review.example.test",
+                        "checked_at": "2026-01-02T10:00:00Z",
+                        "status": "completed"
+                      }
+                    ],
+                    "url_features": [
+                      {
+                        "feature_id": "301",
+                        "check_id": "241",
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "url_length": 27,
+                        "domain_length": 19,
+                        "path_length": 1,
+                        "query_length": 0,
+                        "dot_count": 2,
+                        "hyphen_count": 0,
+                        "underscore_count": 0,
+                        "at_symbol_count": 0,
+                        "slash_count": 2,
+                        "digit_count": 0,
+                        "digit_ratio": 0,
+                        "subdomain_count": 1,
+                        "domain_hyphen_count": 0,
+                        "has_ip": false,
+                        "has_at_symbol": false,
+                        "keyword_count": 0,
+                        "suspicious_keyword_count": 0,
+                        "has_suspicious_keyword": false,
+                        "has_https": true,
+                        "feature_values": null
+                      }
+                    ],
+                    "prediction_results": [
+                      {
+                        "prediction_id": "401",
+                        "check_id": "241",
+                        "model_id": "1",
+                        "predicted_label": "legitimate",
+                        "phishing_probability": "0.465000",
+                        "risk_level": "suspicious",
+                        "threshold_used": 0.5,
+                        "risk_threshold_low": 0.3,
+                        "risk_threshold_high": 0.7,
+                        "shap_explanation": null,
+                        "predicted_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "phishing_reports": [
+                      {
+                        "report_id": "601",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "reason": "Trang yêu cầu mã xác minh.",
+                        "status": "approved",
+                        "reported_at": "2026-01-02T10:00:00Z",
+                        "reviewed_at": "2026-01-02T11:00:00Z"
+                      }
+                    ],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "report_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "report_id",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "report_id": "601",
+                "status": "approved"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "post": {
+        "operationId": "account",
+        "summary": "Admin khóa hoặc mở khóa",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": "2",
+                    "users": [
+                      {
+                        "user_id": "2",
+                        "full_name": "Nguyễn Quốc Bảo",
+                        "role": "admin",
+                        "email": "admin@example.test",
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T10:00:00Z"
+                      },
+                      {
+                        "user_id": "1",
+                        "full_name": "Nguyễn Minh Anh",
+                        "role": "user",
+                        "email": "user@example.test",
+                        "is_active": false,
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "updated_at": "2026-01-02T11:00:00Z"
+                      }
+                    ],
+                    "model_versions": [
+                      {
+                        "model_id": "1",
+                        "model_name": "PhishGuard URL",
+                        "algorithm": "XGBoost",
+                        "version": "1.3",
+                        "accuracy": null,
+                        "precision_score": null,
+                        "recall_score": null,
+                        "f1_score": null,
+                        "roc_auc": null,
+                        "is_active": true,
+                        "created_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "url_checks": [
+                      {
+                        "check_id": "241",
+                        "user_id": "1",
+                        "original_url": "https://review.example.test",
+                        "normalized_url": "https://review.example.test/",
+                        "domain": "review.example.test",
+                        "checked_at": "2026-01-02T10:00:00Z",
+                        "status": "completed"
+                      }
+                    ],
+                    "url_features": [
+                      {
+                        "feature_id": "301",
+                        "check_id": "241",
+                        "created_at": "2026-01-02T10:00:00Z",
+                        "url_length": 27,
+                        "domain_length": 19,
+                        "path_length": 1,
+                        "query_length": 0,
+                        "dot_count": 2,
+                        "hyphen_count": 0,
+                        "underscore_count": 0,
+                        "at_symbol_count": 0,
+                        "slash_count": 2,
+                        "digit_count": 0,
+                        "digit_ratio": 0,
+                        "subdomain_count": 1,
+                        "domain_hyphen_count": 0,
+                        "has_ip": false,
+                        "has_at_symbol": false,
+                        "keyword_count": 0,
+                        "suspicious_keyword_count": 0,
+                        "has_suspicious_keyword": false,
+                        "has_https": true,
+                        "feature_values": null
+                      }
+                    ],
+                    "prediction_results": [
+                      {
+                        "prediction_id": "401",
+                        "check_id": "241",
+                        "model_id": "1",
+                        "predicted_label": "legitimate",
+                        "phishing_probability": "0.465000",
+                        "risk_level": "suspicious",
+                        "threshold_used": 0.5,
+                        "risk_threshold_low": 0.3,
+                        "risk_threshold_high": 0.7,
+                        "shap_explanation": null,
+                        "predicted_at": "2026-01-02T10:00:00Z"
+                      }
+                    ],
+                    "phishing_reports": [
+                      {
+                        "report_id": "601",
+                        "check_id": "241",
+                        "user_id": "1",
+                        "reason": "Trang yêu cầu mã xác minh.",
+                        "status": "pending",
+                        "reported_at": "2026-01-02T10:00:00Z",
+                        "reviewed_at": null
+                      }
+                    ],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "is_active"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "user_id": "1",
+                "is_active": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Kết thúc phiên",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu sau thao tác, đã lọc theo phiên",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                },
+                "example": {
+                  "data": {
+                    "current": null,
+                    "users": [],
+                    "model_versions": [],
+                    "url_checks": [],
+                    "url_features": [],
+                    "prediction_results": [],
+                    "phishing_reports": [],
+                    "alerts": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ"
+          },
+          "401": {
+            "description": "Cần đăng nhập"
+          },
+          "403": {
+            "description": "Không đủ quyền"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          },
+          "500": {
+            "description": "Lỗi máy chủ"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[0-9]{1,19}$",
+        "description": "ID thập phân dạng chuỗi, tối đa 9223372036854775807."
+      },
+      "Ratio": {
+        "oneOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          {
+            "type": "string",
+            "pattern": "^(0+([.][0-9]+)?|0*1([.]0+)?)$"
+          }
+        ]
+      },
+      "users": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "email",
+          "role",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "model_versions": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "model_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "algorithm": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "precision_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recall_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "f1_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roc_auc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "model_id",
+          "model_name",
+          "version",
+          "algorithm",
+          "accuracy",
+          "precision_score",
+          "recall_score",
+          "f1_score",
+          "roc_auc",
+          "is_active",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "url_checks": {
+        "type": "object",
+        "properties": {
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_url": {
+            "type": "string"
+          },
+          "normalized_url": {
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "check_id",
+          "user_id",
+          "original_url",
+          "normalized_url",
+          "domain",
+          "status",
+          "checked_at"
+        ],
+        "additionalProperties": false
+      },
+      "url_features": {
+        "type": "object",
+        "properties": {
+          "feature_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "url_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "domain_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "query_length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dot_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hyphen_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "underscore_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_symbol_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slash_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digit_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digit_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subdomain_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "domain_hyphen_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_ip": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_at_symbol": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "keyword_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suspicious_keyword_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_suspicious_keyword": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_https": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feature_values": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "feature_id",
+          "check_id",
+          "url_length",
+          "domain_length",
+          "path_length",
+          "query_length",
+          "dot_count",
+          "hyphen_count",
+          "underscore_count",
+          "at_symbol_count",
+          "slash_count",
+          "digit_count",
+          "digit_ratio",
+          "subdomain_count",
+          "domain_hyphen_count",
+          "has_ip",
+          "has_at_symbol",
+          "keyword_count",
+          "suspicious_keyword_count",
+          "has_suspicious_keyword",
+          "has_https",
+          "feature_values",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "prediction_results": {
+        "type": "object",
+        "properties": {
+          "prediction_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "predicted_label": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "phishing_probability": {
+            "$ref": "#/components/schemas/Ratio"
+          },
+          "risk_level": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "threshold_used": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_threshold_low": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_threshold_high": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shap_explanation": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "predicted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "prediction_id",
+          "check_id",
+          "model_id",
+          "predicted_label",
+          "phishing_probability",
+          "risk_level",
+          "threshold_used",
+          "risk_threshold_low",
+          "risk_threshold_high",
+          "shap_explanation",
+          "predicted_at"
+        ],
+        "additionalProperties": false
+      },
+      "phishing_reports": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report_id",
+          "check_id",
+          "user_id",
+          "reason",
+          "status",
+          "reported_at",
+          "reviewed_at"
+        ],
+        "additionalProperties": false
+      },
+      "alerts": {
+        "type": "object",
+        "properties": {
+          "alert_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alert_type": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "is_read": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "alert_id",
+          "check_id",
+          "user_id",
+          "alert_type",
+          "message",
+          "severity",
+          "is_read",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/users"
+            }
+          },
+          "model_versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/model_versions"
+            }
+          },
+          "url_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/url_checks"
+            }
+          },
+          "url_features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/url_features"
+            }
+          },
+          "prediction_results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/prediction_results"
+            }
+          },
+          "phishing_reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/phishing_reports"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/alerts"
+            }
+          }
+        },
+        "required": [
+          "current",
+          "users",
+          "model_versions",
+          "url_checks",
+          "url_features",
+          "prediction_results",
+          "phishing_reports",
+          "alerts"
+        ],
+        "additionalProperties": false
+      },
+      "Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CheckResponse": {
+        "type": "object",
+        "properties": {
+          "check_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        },
+        "required": [
+          "check_id",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

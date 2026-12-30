@@ -1,0 +1,225 @@
+"use client";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { Flag, ScanLine, ArrowLeft, Globe2, ChevronDown } from "lucide-react";
+import { useStore } from "./store";
+import { Demo, ErrorState } from "./shell";
+import { RiskIcon, RiskMeter, descriptions, tips } from "./risk";
+import {
+  date,
+  explanation,
+  missing,
+  percent,
+  prediction,
+  risk,
+  risks,
+  mock,
+  redacted,
+} from "@/lib/map";
+import type { Features, Check } from "@/lib/types";
+import { UrlDisplay, ProcessingStatusBadge } from "./ui";
+const groups: Record<string, Partial<Record<keyof Features, string>>> = {
+  "Cấu trúc URL": {
+    url_length: "Độ dài URL",
+    domain_length: "Độ dài tên miền",
+    path_length: "Độ dài đường dẫn",
+    query_length: "Độ dài truy vấn",
+    subdomain_count: "Số tên miền phụ",
+  },
+  "Ký tự": {
+    dot_count: "Dấu chấm",
+    hyphen_count: "Gạch nối",
+    underscore_count: "Gạch dưới",
+    at_symbol_count: "Ký tự @",
+    slash_count: "Dấu gạch chéo",
+    digit_count: "Chữ số",
+    digit_ratio: "Tỷ lệ chữ số",
+    domain_hyphen_count: "Gạch nối trong tên miền",
+  },
+  "Dấu hiệu cần chú ý": {
+    has_ip: "Sử dụng địa chỉ IP",
+    has_at_symbol: "Có ký tự @",
+    keyword_count: "Số từ khóa",
+    suspicious_keyword_count: "Số từ khóa đáng ngờ",
+    has_suspicious_keyword: "Có từ khóa đáng ngờ",
+    has_https: "Sử dụng HTTPS",
+  },
+};
+export function RiskSummary({ c }: { c: Check }) {
+  const { data } = useStore(),
+    p = prediction(data, c),
+    n = risk(data, c);
+  return (
+    <article className={"box summary r" + n}>
+      <div className="row">
+        <RiskIcon n={n} />
+        <div>
+          <h1>{n ? risks[n] : "Chưa có kết quả"}</h1>
+          {n > 0 && <p>{descriptions[n]}</p>}
+        </div>
+      </div>
+      <div className="target">
+        <div className="row domain">
+          <Globe2 />
+          {c.domain ?? missing}
+        </div>
+        <UrlDisplay s={c.original_url} />
+      </div>
+      {data.model_versions.some(
+        (m) => m.model_id === p?.model_id && m.algorithm === "rules",
+      ) && (
+        <strong role="note">
+          Quy tắc thử nghiệm · Phần trăm là điểm quy tắc, không phải xác suất AI.
+        </strong>
+      )}
+      <RiskMeter n={n} value={n ? p?.phishing_probability : null} />
+      <div className="advice">
+        <strong>{tips[n]}</strong>
+        {n === 3 && <p>Hãy đóng trang nếu bạn đã mở liên kết này.</p>}
+        {n === 2 && (
+          <p>Đối chiếu tên miền với địa chỉ chính thức của tổ chức.</p>
+        )}
+      </div>
+    </article>
+  );
+}
+export function Result() {
+  const { id } = useParams(),
+    { list, data, admin, me } = useStore(),
+    c = list.find((x) => x.check_id === id);
+  if (!c) return <ErrorState code="404" title="Không tìm thấy lượt kiểm tra" />;
+  const p = prediction(data, c),
+    f = data.url_features.find((x) => x.check_id === id),
+    m = data.model_versions.find((x) => x.model_id === p?.model_id),
+    shap = explanation(p?.shap_explanation);
+  return (
+    <main className="wrap narrow stack analysis">
+      <div className="between flex-wrap">
+        <h2>Kết quả phân tích #{id}</h2>
+        <Demo />
+      </div>
+      {mock && (
+        <small>
+          Kịch bản minh họa, không dùng để quyết định truy cập URL thực.
+        </small>
+      )}
+      <RiskSummary c={c} />
+      <div className="row flex-wrap result-actions">
+        <Link className="primary" href="/check-url">
+          <ScanLine />
+          Kiểm tra URL khác
+        </Link>
+        {!admin && (
+          <Link
+            className="secondary-button"
+            href={
+              !me && redacted(c.original_url)
+                ? "/report"
+                : "/report?check=" + id
+            }
+          >
+            <Flag />
+            Báo cáo lừa đảo
+          </Link>
+        )}
+        {me && (
+          <Link className="row" href={admin ? "/admin/history" : "/history"}>
+            <ArrowLeft />
+            Lịch sử
+          </Link>
+        )}
+      </div>
+      <section className="box stack url-info">
+        <div className="between flex-wrap">
+          <h3>Thông tin URL</h3>
+          <ProcessingStatusBadge s={c.status} />
+        </div>
+        <div>
+          <small>URL chuẩn hóa</small>
+          <UrlDisplay s={c.normalized_url} />
+        </div>
+        <p>Thời gian kiểm tra · {date(c.checked_at)}</p>
+      </section>
+      <h2 className="features-title">Phân tích đặc trưng</h2>
+      <p>
+        Không thể kết luận từ một đặc trưng riêng lẻ. HTTPS không bảo đảm trang
+        web an toàn.
+      </p>
+      <div className="grid md:grid-cols-3 gap-4">
+        {Object.entries(groups).map(([title, fields]) => (
+          <section className="box" key={title}>
+            <h3>{title}</h3>
+            {Object.entries(fields).map(([k, label]) => {
+              const v = f?.[k as keyof Features];
+              return (
+                <div key={k} className="line between">
+                  <span>{label}</span>
+                  <strong>
+                    {v == null
+                      ? missing
+                      : typeof v === "boolean"
+                        ? v
+                          ? "Có"
+                          : "Không"
+                        : k === "digit_ratio"
+                          ? percent(v)
+                          : String(v)}
+                  </strong>
+                </div>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+      <section className="box stack">
+        <h3>Giải thích AI · SHAP</h3>
+        {shap.length ? (
+          shap.map(({ label, value }, i) => (
+            <div key={i} className="between">
+              <span>{label}</span>
+              <b>
+                {value > 0 ? "+" : ""}
+                {value.toLocaleString("vi-VN")}
+              </b>
+            </div>
+          ))
+        ) : (
+          <p>{missing}</p>
+        )}
+        {mock && shap.length > 0 && (
+          <small>
+            Trong ví dụ này, giá trị dương làm tăng dự đoán phishing, giá trị âm
+            làm giảm dự đoán.
+          </small>
+        )}
+      </section>
+      <details className="box">
+        <summary className="between">
+          Chi tiết kỹ thuật
+          <ChevronDown />
+        </summary>
+        {[
+          ["Mô hình", m?.model_name],
+          ["Phiên bản", m?.version],
+          ["Thuật toán", m?.algorithm],
+          ["Nhãn dự đoán", p?.predicted_label],
+          ["Thời gian dự đoán", date(p?.predicted_at)],
+          ["Ngưỡng phân loại", percent(p?.threshold_used)],
+          ["Ngưỡng thấp", percent(p?.risk_threshold_low)],
+          ["Ngưỡng cao", percent(p?.risk_threshold_high)],
+          [
+            "Vector đặc trưng",
+            f?.feature_values == null
+              ? missing
+              : JSON.stringify(f.feature_values),
+          ],
+        ].map(([k, v]) => (
+          <div key={k} className="between line">
+            <span>{k}</span>
+            <code>{v ?? missing}</code>
+          </div>
+        ))}
+      </details>
+    </main>
+  );
+}
