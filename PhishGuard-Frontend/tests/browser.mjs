@@ -72,7 +72,7 @@ try {
     await click(k + ".example.test");
     await p.getByLabel("URL cần kiểm tra").press("Enter");
     await p.waitForURL("**/result/*");
-    await wait(["An toàn", "Nghi ngờ", "Nguy hiểm"][i]);
+    await wait(["Chưa phát hiện nguy cơ", "Nghi ngờ", "Nguy hiểm"][i]);
     await shot(k);
     await widths(k);
   }

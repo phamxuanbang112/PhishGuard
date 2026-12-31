@@ -1,5 +1,6 @@
 """Đọc đúng phạm vi trước khi chuyển dữ liệu sang JSON."""
 
+from app.services.reputation import FILES, STATES
 from sqlalchemy import select, true, false, and_
 from pydantic import ValidationError
 from app import models as m, schemas as s
@@ -31,6 +32,9 @@ def public_row(row):
         }
         if isinstance(raw, dict) and raw.get("version") == "lex-v1":
             d["feature_values"]["version"] = "lex-v1"
+            for source in FILES:
+                if raw.get(source) in STATES:
+                    d["feature_values"][source] = raw[source]
     if d.get("shap_explanation") is not None:
         items = d["shap_explanation"]
         try:

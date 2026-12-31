@@ -11,10 +11,11 @@ from app.models import (
 )
 from app.security import lookup
 from app.services.features import normalize, extract, VERSION
-from app.services.predict import predict, classify
+from app.services.predict import predict, classify, rules
+from app.services.reputation import lookup_sources, final_risk
 
 
-def save_result(db, cid, who, decision):
+def save_result(db, cid, who, decision, sources):
     demo = decision.algorithm == "rules"
     name = "Quy tắc thử nghiệm" if demo else "XGBoost"
     q = insert(models).values(
@@ -37,6 +38,7 @@ def save_result(db, cid, who, decision):
     db.execute(models.update().where(models.c.model_id == mid).values(is_active=True))
     score = round(decision.score, 6)
     label, risk = classify(score)
+    risk = final_risk(risk, sources)
     db.execute(
         prediction_results.insert().values(
             check_id=cid,
@@ -57,7 +59,7 @@ def save_result(db, cid, who, decision):
                 user_id=who.uid,
                 alert_type="url_risk",
                 severity="critical" if risk == "dangerous" else "medium",
-                message=("Quy tắc thử nghiệm · " if demo else "")
+                message=("Trùng danh sách cảnh báo · " if "hit" in sources.values() else ("Quy tắc thử nghiệm · " if demo else ""))
                 + f"Cần xem lại lượt kiểm tra #{cid}",
             )
         )
@@ -81,20 +83,22 @@ def check_url(db, who, raw):
     change = c.update().where(c.c.check_id == cid)
     db.execute(change.values(status="processing"))
     db.commit()  # Trả kết nối về pool trước khi gọi dịch vụ E.
+    sources = lookup_sources(url)
+    hit = "hit" in sources.values()
     try:
         decision = predict(url, f)
     except (httpx.HTTPError, ValueError):
-        decision = None
+        decision = rules(f) if hit else None
     try:
         if lookup(db, who.key) != who:
             raise HTTPException(401, "Phiên đã hết hạn")
         db.execute(
             url_features.insert().values(
-                check_id=cid, **f, feature_values={"version": VERSION, **f}
+                check_id=cid, **f, feature_values={"version": VERSION, **f, **sources}
             )
         )
         if decision:
-            save_result(db, cid, who, decision)
+            save_result(db, cid, who, decision, sources)
         db.execute(change.values(status="completed" if decision else "failed"))
         db.commit()
     except Exception:

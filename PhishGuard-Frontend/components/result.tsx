@@ -8,6 +8,7 @@ import { RiskIcon, RiskMeter, descriptions, tips } from "./risk";
 import {
   date,
   explanation,
+  evidence,
   missing,
   percent,
   prediction,
@@ -48,6 +49,7 @@ const groups: Record<string, Partial<Record<keyof Features, string>>> = {
 export function RiskSummary({ c }: { c: Check }) {
   const { data } = useStore(),
     p = prediction(data, c),
+    sources = evidence(data, c),
     n = risk(data, c);
   return (
     <article className={"box summary r" + n}>
@@ -65,14 +67,21 @@ export function RiskSummary({ c }: { c: Check }) {
         </div>
         <UrlDisplay s={c.original_url} />
       </div>
-      {data.model_versions.some(
+      <section className="stack">
+        <h3>Đối chiếu URL tại thời điểm kiểm tra</h3>
+        <p>Danh sách của nhóm · {sources.team}</p>
+        <p>OpenPhish · {sources.openphish}</p>
+        <p>PhishTank · {sources.phishtank}</p>
+        {sources.hit && <strong>URL trùng danh sách cảnh báo. Kết quả này được ưu tiên hơn điểm dự đoán.</strong>}
+      </section>
+      {!sources.hit && data.model_versions.some(
         (m) => m.model_id === p?.model_id && m.algorithm === "rules",
       ) && (
         <strong role="note">
           Quy tắc thử nghiệm · Phần trăm là điểm quy tắc, không phải xác suất AI.
         </strong>
       )}
-      <RiskMeter n={n} value={n ? p?.phishing_probability : null} />
+      {!sources.hit && <RiskMeter n={n} value={n ? p?.phishing_probability : null} />}
       <div className="advice">
         <strong>{tips[n]}</strong>
         {n === 3 && <p>Hãy đóng trang nếu bạn đã mở liên kết này.</p>}
@@ -202,7 +211,8 @@ export function Result() {
           ["Mô hình", m?.model_name],
           ["Phiên bản", m?.version],
           ["Thuật toán", m?.algorithm],
-          ["Nhãn dự đoán", p?.predicted_label],
+          ["Nhãn riêng của bộ dự đoán", p?.predicted_label],
+          ["Điểm riêng của bộ dự đoán", percent(p?.phishing_probability)],
           ["Thời gian dự đoán", date(p?.predicted_at)],
           ["Ngưỡng phân loại", percent(p?.threshold_used)],
           ["Ngưỡng thấp", percent(p?.risk_threshold_low)],

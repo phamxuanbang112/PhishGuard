@@ -235,3 +235,21 @@ test("API giả lập bằng stub fetch, không chuyển sang mock khi lỗi", a
     else process.env.NEXT_PUBLIC_API_BASE_URL = base;
   }
 });
+
+import { evidence } from "../lib/map.ts";
+test("Reputation evidence and legacy rows", () => {
+  const read = feature_values => evidence({url_features:[{check_id:"1",feature_values}]},{check_id:"1"});
+  assert.equal(read(null).hit,false);
+  assert.equal(read({team:"miss",phishtank:"expired"}).hit,false);
+  assert.equal(read({team:"hit"}).hit,true);
+  assert.equal(read({phishtank:"hit"}).hit,true);
+  assert.equal(read({team:"secret"}).team,"Chưa đối chiếu");
+});
+
+test("OpenPhish hit and empty PhishTank", () => {
+  const d = {url_features:[{check_id:"2",feature_values:{openphish:"hit",phishtank:"empty"}}]};
+  const s = evidence(d,{check_id:"2"});
+  assert.equal(s.hit,true);
+  assert.match(s.phishtank,/không có bản ghi/);
+  assert.match(s.openphish,/Trùng/);
+});
