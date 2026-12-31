@@ -54,7 +54,7 @@ export function Dashboard() {
     model = data.model_versions.find((m) => m.is_active);
   const labels = admin
     ? ["Tổng người dùng", "Lượt kiểm tra", "URL nguy hiểm", "Báo cáo chờ xử lý"]
-    : ["Lượt kiểm tra", "URL an toàn", "URL nghi ngờ", "URL nguy hiểm"];
+    : ["Lượt kiểm tra", "Chưa phát hiện nguy cơ", "URL nghi ngờ", "URL nguy hiểm"];
   return (
     <main className="wrap stack">
       <PageHeader

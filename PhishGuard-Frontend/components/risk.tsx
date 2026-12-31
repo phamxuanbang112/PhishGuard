@@ -28,7 +28,7 @@ export function RiskMeter({ n, value }: { n: number; value: unknown }) {
   return (
     <div className={"meter r" + n}>
       <div className="between">
-        <strong>Xác suất phishing</strong>
+        <strong>Điểm của bộ dự đoán</strong>
         <b>{percent(value)}</b>
       </div>
       <div>

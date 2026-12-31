@@ -18,6 +18,7 @@ import {
   Users,
   Link2,
   Settings,
+  Database,
   LogOut,
   PanelLeft,
   ChevronDown,
@@ -182,6 +183,7 @@ const pub = ["/", "/check-url", "/report"],
     "/admin/history",
     "/admin/reports",
     "/admin/settings",
+    "/admin/sources",
   ];
 const names: Record<string, string> = Object.fromEntries(
   [...pub, "/dashboard", "/history", "/notifications", ...management].map(
@@ -200,6 +202,7 @@ const names: Record<string, string> = Object.fromEntries(
         "Lịch sử phát hiện",
         "Quản lý báo cáo",
         "Cấu hình hệ thống",
+        "Nguồn cảnh báo",
       ][i],
     ],
   ),
@@ -311,7 +314,7 @@ function Frame({ children }: { children: ReactNode }) {
       {links.map((p, i) => {
         const Icon = (
           manage
-            ? [LayoutDashboard, Users, Link2, History, Flag, Settings]
+            ? [LayoutDashboard, Users, Link2, History, Flag, Settings, Database]
             : [LayoutDashboard, ScanLine, History, Flag, Bell]
         )[i];
         return (

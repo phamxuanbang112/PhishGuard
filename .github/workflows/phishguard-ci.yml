@@ -1,0 +1,72 @@
+name: PhishGuard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phishguard-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: PhishGuard CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: pgci${{ github.run_id }}x${{ github.run_attempt }}
+      OPENPHISH_ENABLED: "false"
+      PHISHTANK_USER: ""
+      PHISHTANK_KEY: ""
+    steps:
+      - name: Check out the proposed merge
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare an ephemeral database password
+        shell: bash
+        run: |
+          pw="$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          echo "PG_TEAM_PASSWORD=$pw" >> "$GITHUB_ENV"
+
+      - name: Check Docker Compose
+        run: docker compose config --quiet
+
+      - name: Frontend tests and API response examples
+        working-directory: PhishGuard-Frontend
+        run: |
+          docker run --rm --mount "type=bind,source=$PWD,target=/app,readonly" \
+            -w /app node:24-bookworm-slim sh -ec '
+              node --experimental-strip-types --test tests/core.mjs
+              node --experimental-strip-types backend/verify.mjs
+            '
+
+      - name: Build and start PostgreSQL, FastAPI, feeds and Next.js
+        run: |
+          docker compose up -d --build --wait --wait-timeout 240
+          docker compose ps
+
+      - name: Backend tests on the test database
+        run: docker compose exec -T api python -m pytest -q -o cache_dir=/tmp/pg-tests
+
+      - name: Verify V2 with synthetic feeds and real API sessions
+        run: |
+          docker compose exec -T feeds python -m scripts.smoke_v2 | tee "$RUNNER_TEMP/pg-smoke.log"
+          grep -q '^PASS V2:' "$RUNNER_TEMP/pg-smoke.log"
+        shell: bash
+
+      - name: Show service status on failure
+        if: failure()
+        run: docker compose ps -a
+
+      - name: Remove this run's temporary containers and volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans

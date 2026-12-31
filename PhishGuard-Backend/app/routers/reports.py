@@ -88,3 +88,10 @@ def account(
     if not body.is_active:
         db.execute(delete(sessions).where(sessions.c.user_id == uid))
     return reply(db, who)
+
+
+@router.get("/admin/sources")
+def sources(who: Actor = Depends(actor)):
+    who.require("admin")
+    from app.services.reputation import status
+    return status()

@@ -1,4 +1,4 @@
-name: phishguard-team
+name: phishguard-ti-v2
 services:
   db:
     image: postgres:16
@@ -14,8 +14,22 @@ services:
       interval: 4s
       timeout: 4s
       retries: 30
+  feeds:
+    build: ./PhishGuard-Backend
+    command: ["python", "-m", "app.feeds", "serve"]
+    restart: unless-stopped
+    environment:
+      OPENPHISH_ENABLED: ${OPENPHISH_ENABLED:-false}
+      PHISHTANK_USER: ${PHISHTANK_USER:-}
+      PHISHTANK_KEY: ${PHISHTANK_KEY:-}
+    volumes:
+      - ./reputation:/inbox:ro
+      - feeddata:/opt/phishguard-feeds
   api:
     build: ./PhishGuard-Backend
+    volumes:
+      - ./reputation:/inbox:ro
+      - feeddata:/opt/phishguard-feeds:ro
     depends_on:
       db:
         condition: service_healthy
@@ -48,3 +62,4 @@ services:
       start_period: 10s
 volumes:
   pgdata:
+  feeddata:

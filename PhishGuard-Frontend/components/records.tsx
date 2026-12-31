@@ -13,6 +13,7 @@ import {
 import { useStore } from "./store";
 import {
   mapReportStatus,
+  evidence,
   mapCheckStatus,
   checks,
   reports,
@@ -175,7 +176,7 @@ export function Records() {
           "Rủi ro",
           data.model_versions.some((m) => m.algorithm === "rules")
             ? "Điểm (có quy tắc thử nghiệm)"
-            : "Xác suất phishing",
+            : "Điểm của bộ dự đoán",
           "Trạng thái",
           "Thời gian",
           "Thao tác",
@@ -242,7 +243,7 @@ export function Records() {
               url(c),
               ...(urls ? [byURL.get(urlKey(c))?.length] : []),
               <RiskBadge key="r" n={n} />,
-              n ? percent(prediction(data, c)?.phishing_probability) : missing,
+              evidence(data, c).hit ? "Trùng danh sách" : n ? percent(prediction(data, c)?.phishing_probability) : missing,
               <ProcessingStatusBadge key="s" s={c.status} />,
               date(c.checked_at),
               <div key="a" className="row">

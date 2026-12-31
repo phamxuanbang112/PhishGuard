@@ -4,7 +4,7 @@ export const examples = ["safe", "review", "danger"].map(
   (x) => "https://" + x + ".example.test",
 );
 export const missing = "Chưa có dữ liệu";
-export const risks = ["Chưa xác định", "An toàn", "Nghi ngờ", "Nguy hiểm"];
+export const risks = ["Chưa xác định", "Chưa phát hiện nguy cơ", "Nghi ngờ", "Nguy hiểm"];
 export const checks = [
   "Chưa xác định",
   "Hoàn tất",
@@ -122,5 +122,29 @@ export function visible(d: Snapshot) {
     admin,
     list,
     alerts: d.alerts.filter((a) => a.user_id === me?.user_id),
+  };
+}
+
+export function evidence(data: Snapshot, c: Check) {
+  const values = data.url_features.find(x => x.check_id === c.check_id)?.feature_values;
+  const row = values && typeof values === "object" ? values as Record<string, unknown> : {};
+  const label = (value: unknown) => {
+    switch (value) {
+      case "hit": return "Trùng URL trong danh sách";
+      case "miss": return "Không trùng trong danh sách";
+      case "partial": return "Không trùng trong phần dữ liệu đọc được";
+      case "expired": return "Dữ liệu quá hạn";
+      case "invalid": return "Sai định dạng dữ liệu";
+      case "empty": return "Tệp không có bản ghi";
+      case "unavailable": return "Nguồn chưa khả dụng";
+      case "missing": return "Chưa nạp dữ liệu";
+      default: return "Chưa đối chiếu";
+    }
+  };
+  return {
+    hit: row.team === "hit" || row.phishtank === "hit" || row.openphish === "hit",
+    openphish: label(row.openphish),
+    team: label(row.team),
+    phishtank: label(row.phishtank),
   };
 }

@@ -325,3 +325,37 @@ def test_metadata_and_cookie():
                 sessions.c.token_hash == digest(c.cookies[cookie])
             )
         ) == digest(c.cookies[cookie])
+
+
+def test_verified_overrides_rules(tmp_path, monkeypatch):
+    from app.services import reputation
+    monkeypatch.setattr(reputation, "ROOT", tmp_path)
+    (tmp_path / "verified.txt").write_text("https://demo.test/a")
+    a, _ = user()
+    data = post(a, "check", original_url="https://demo.test/a")["data"]
+    row = data["prediction_results"][0]
+    assert float(row["phishing_probability"]) == 0
+    assert row["risk_level"] == "dangerous"
+    assert data["alerts"][0]["severity"] == "critical"
+    assert state(a)["url_features"][0]["feature_values"]["team"] == "hit"
+
+
+def test_admin_sources_permissions():
+    assert client().get("/admin/sources").status_code == 401
+    c, _ = user()
+    assert c.get("/admin/sources").status_code == 403
+    result = manager().get("/admin/sources")
+    assert result.status_code == 200
+    assert {r["source"] for r in result.json()["sources"]} == {"team","openphish","phishtank"}
+
+
+def test_openphish_result(tmp_path, monkeypatch):
+    from app.services import reputation
+    from app import feeds
+    monkeypatch.setattr(reputation, "ROOT", tmp_path)
+    path = tmp_path/"openphish.txt"
+    path.write_text("https://demo.test/a")
+    assert feeds.publish("openphish", path) == "ready"
+    data = post(client(), "check", original_url="https://demo.test/a")["data"]
+    assert data["url_features"][0]["feature_values"]["openphish"] == "hit"
+    assert data["prediction_results"][0]["risk_level"] == "dangerous"
