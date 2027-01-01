@@ -253,3 +253,12 @@ test("OpenPhish hit and empty PhishTank", () => {
   assert.match(s.phishtank,/không có bản ghi/);
   assert.match(s.openphish,/Trùng/);
 });
+
+import { combinedRisk } from "../lib/online.ts";
+test("Online warnings can only raise local risk", () => {
+  assert.equal(combinedRisk(1,{google:{state:"hit"}}),3);
+  assert.equal(combinedRisk(1,{vt:{state:"review"}}),2);
+  assert.equal(combinedRisk(1,{vt:{state:"hit"}}),3);
+  assert.equal(combinedRisk(3,{vt:{state:"miss"}}),3);
+  assert.equal(combinedRisk(2,{google:{state:"error"},vt:{state:"unknown"}}),2);
+});

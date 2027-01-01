@@ -359,3 +359,25 @@ def test_openphish_result(tmp_path, monkeypatch):
     data = post(client(), "check", original_url="https://demo.test/a")["data"]
     assert data["url_features"][0]["feature_values"]["openphish"] == "hit"
     assert data["prediction_results"][0]["risk_level"] == "dangerous"
+
+
+def test_online_ownership_and_consent(monkeypatch):
+    from app.services import online
+    calls = []
+    def fake(url,names):
+        calls.append((url,names))
+        return {"google":{"state":"hit"}}
+    monkeypatch.setattr(online,"lookup",fake)
+    a, _ = user()
+    b, _ = user()
+    cid = post(a, "check", original_url="https://example.org/docs")["check_id"]
+    body = dict(check_id=cid,google=True,consent=True)
+    post(client(),"check/online",401,**body)
+    post(b,"check/online",404,**body)
+    post(a,"check/online",422,**dict(body,consent=False))
+    post(a,"check/online",422,**dict(body,google=False))
+    assert not calls
+    before = state(a)["prediction_results"]
+    assert post(a,"check/online",**body)["google"]["state"]=="hit"
+    assert calls==[("https://example.org/docs",["google"])]
+    assert state(a)["prediction_results"]==before

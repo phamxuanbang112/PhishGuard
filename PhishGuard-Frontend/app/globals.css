@@ -2407,3 +2407,19 @@ header .drawer nav {
     flex: 0 1 auto;
   }
 }
+
+.remote-check label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+.remote-check input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: #087867;
+}
+.remote-check button:disabled {cursor: not-allowed; opacity: 0.6;}
+.summary a {text-decoration: underline;}

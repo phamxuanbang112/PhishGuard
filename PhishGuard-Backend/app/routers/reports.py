@@ -94,4 +94,5 @@ def account(
 def sources(who: Actor = Depends(actor)):
     who.require("admin")
     from app.services.reputation import status
-    return status()
+    from app.services.online import providers
+    return {**status(), "online": {k: p.stats() for k, p in providers.items()}}

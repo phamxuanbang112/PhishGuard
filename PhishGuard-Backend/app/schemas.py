@@ -185,3 +185,10 @@ class Reply(BaseModel):
 
 class Checked(Reply):
     check_id: ID
+
+
+class OnlineRequest(Input):
+    check_id: ID
+    google: bool = False
+    vt: bool = False
+    consent: bool

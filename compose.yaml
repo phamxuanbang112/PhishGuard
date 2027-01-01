@@ -37,6 +37,8 @@ services:
       DATABASE_URL: postgresql+psycopg://postgres:${PG_TEAM_PASSWORD}@db:5432/phishguard
       TEST_DATABASE_URL: postgresql+psycopg://postgres:${PG_TEAM_PASSWORD}@db:5432/phishguard_test
       PREDICTION_MODE: rules
+      GOOGLE_SAFE_BROWSING_KEY: ${GOOGLE_SAFE_BROWSING_KEY:-}
+      VIRUSTOTAL_API_KEY: ${VIRUSTOTAL_API_KEY:-}
       COOKIE_SECURE: "false"
       ORIGINS: http://localhost:3000
     ports:

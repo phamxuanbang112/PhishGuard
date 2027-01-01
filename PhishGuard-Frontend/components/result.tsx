@@ -1,4 +1,7 @@
 "use client";
+import { useState, useEffect } from "react";
+import { Online } from "./online";
+import { combinedRisk, type Reports } from "@/lib/online";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Flag, ScanLine, ArrowLeft, Globe2, ChevronDown } from "lucide-react";
@@ -47,17 +50,49 @@ const groups: Record<string, Partial<Record<keyof Features, string>>> = {
   },
 };
 export function RiskSummary({ c }: { c: Check }) {
-  const { data } = useStore(),
+  return <CurrentRisk key={c.check_id} c={c} />;
+}
+function CurrentRisk({ c }: { c: Check }) {
+  const [reports,setReports] = useState<Reports>({});
+  const [until,setUntil] = useState(0);
+  function change(value:Reports) {
+    const fresh:Reports = {};
+    let seconds = 600;
+    for(const k of ["google","vt"] as const){
+      const row=value[k];
+      if(!row) continue;
+      if(row.seconds!=null && row.seconds<=12) fresh[k]={state:"stale"};
+      else {
+        fresh[k]=row;
+        seconds=Math.min(seconds,row.seconds??600);
+      }
+    }
+    setUntil(Date.now()+(seconds-12)*1000);
+    setReports(fresh);
+  }
+  useEffect(()=>{
+    if(!until) return;
+    const expire=()=>{if(Date.now()>=until){setReports({});setUntil(0);}};
+    const timer=setTimeout(expire,Math.max(0,until-Date.now())+50);
+    document.addEventListener("visibilitychange",expire);
+    return ()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",expire);};
+  },[until]);
+  const { data, me, admin } = useStore(),
     p = prediction(data, c),
     sources = evidence(data, c),
-    n = risk(data, c);
+    base = risk(data, c),
+    n = combinedRisk(base,reports);
   return (
+    <>
     <article className={"box summary r" + n}>
       <div className="row">
         <RiskIcon n={n} />
         <div>
           <h1>{n ? risks[n] : "Chưa có kết quả"}</h1>
-          {n > 0 && <p>{descriptions[n]}</p>}
+          {n > 0 && <p>{n>base ? "Nguồn trực tuyến cho thấy URL có thể gây hại." : descriptions[n]}</p>}
+          {reports.google?.state==="hit" && <p>Trang này có thể đánh cắp thông tin hoặc phát tán phần mềm có hại.
+            Cảnh báo có thể sai hoặc bỏ sót. <a href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noreferrer">Advisory provided by Google</a> · <a href="https://apwg.org/" target="_blank" rel="noreferrer">Tìm hiểu về lừa đảo</a></p>}
+          {n>base && <small>Mức đã lưu trước đối chiếu · {risks[base]}</small>}
         </div>
       </div>
       <div className="target">
@@ -74,14 +109,14 @@ export function RiskSummary({ c }: { c: Check }) {
         <p>PhishTank · {sources.phishtank}</p>
         {sources.hit && <strong>URL trùng danh sách cảnh báo. Kết quả này được ưu tiên hơn điểm dự đoán.</strong>}
       </section>
-      {!sources.hit && data.model_versions.some(
+      {!sources.hit && n===base && data.model_versions.some(
         (m) => m.model_id === p?.model_id && m.algorithm === "rules",
       ) && (
         <strong role="note">
           Quy tắc thử nghiệm · Phần trăm là điểm quy tắc, không phải xác suất AI.
         </strong>
       )}
-      {!sources.hit && <RiskMeter n={n} value={n ? p?.phishing_probability : null} />}
+      {!sources.hit && n===base && <RiskMeter n={n} value={n ? p?.phishing_probability : null} />}
       <div className="advice">
         <strong>{tips[n]}</strong>
         {n === 3 && <p>Hãy đóng trang nếu bạn đã mở liên kết này.</p>}
@@ -90,6 +125,10 @@ export function RiskSummary({ c }: { c: Check }) {
         )}
       </div>
     </article>
+    {!mock && me && !admin && c.user_id===me.user_id &&
+      <Online id={c.check_id} url={c.normalized_url} reports={reports} change={change}/>}
+    {!mock && !me && <p>Đăng nhập rồi kiểm tra lại để dùng Google Safe Browsing và VirusTotal.</p>}
+    </>
   );
 }
 export function Result() {

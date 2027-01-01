@@ -19,7 +19,7 @@ lock = Lock()
 
 
 def limit(request, action):
-    cap = {"login": 12, "register": 10, "check": 40, "report": 10}[action]
+    cap = {"login": 12, "register": 10, "check": 40, "online": 20, "report": 10}[action]
     now = monotonic()
     with lock:
         for key, q in list(buckets.items()):

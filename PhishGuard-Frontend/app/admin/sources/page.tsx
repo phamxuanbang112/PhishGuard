@@ -8,7 +8,7 @@ type Row = {
   expires: number | null; attempt: number | null; outcome: string | null;
   code: number | null; next_run: number | null;
 };
-type Summary = {worker: number | null; sources: Row[]};
+type Summary = {worker: number | null; sources: Row[]; online?:Record<string,{enabled:boolean;today:number;daily_limit:number}>};
 const names: Record<string,string> = {team:"Nội bộ", phishtank:"PhishTank", openphish:"OpenPhish"};
 const labels: Record<string,string> = {
   ready:"Sẵn sàng", partial:"Dùng được một phần", missing:"Chưa có tệp",
@@ -71,6 +71,13 @@ export default function Sources() {
           </section>;
         })}
       </div>
+      <section className="box stack">
+        <h2>Tra cứu trực tuyến theo yêu cầu</h2>
+        {Object.entries(view.online??{}).map(([key,s])=><p key={key}>
+          <strong>{key==="google"?"Google Safe Browsing":"VirusTotal"}</strong> · {s.enabled?"Đã đặt khóa":"Chưa đặt khóa"} · {s.today}/{s.daily_limit} lượt
+        </p>)}
+        <small>Bộ đếm của tiến trình trong 24 giờ qua, đặt lại khi khởi động API. Có khóa chưa xác nhận quyền truy cập.</small>
+      </section>
       <p>Số lượng được tính riêng từng nguồn sau khi loại URL trùng. Dữ liệu hết hạn sẽ ngừng tham gia đối chiếu.</p>
     </>}
   </main>;
